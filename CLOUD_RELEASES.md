@@ -1,5 +1,10 @@
 # Cloud release notes
 
+## v0.4.1 — Private publishing and media
+- Admin-only database publisher validates question structure, rejects malformed maps and survey counts, generates a random access code stored as a hash, and supports a pack-specific secret tiebreaker.
+- Private packs may include small validated SVG illustrations and public-domain melody note sequences. Only the current clue is sent to a game client. No final media or answer pack needs to be committed to GitHub.
+- Studio JSON import/export accepts the new fields; guided arbitrary-media upload is not implemented. Final pack still requires editorial review and device testing.
+
 ## v0.4 — Configurable games and private pack access
 - Demo round picker, optional joker and tiebreaker, configurable answer reveal time. Private packs open using a 128-bit random code; the database stores its SHA-256 digest and never sends the pack answers or code to game clients. Pack provisioning remains a separate admin-only operation, not a public Studio upload.
 - Host view, fullscreen button, question progress, round numbers, next-round preview, tie-aware leaderboard and podium. Earlier demo packs still available.
