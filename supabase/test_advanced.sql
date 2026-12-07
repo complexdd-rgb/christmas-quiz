@@ -1,0 +1,52 @@
+begin;
+do $test$
+declare h jsonb;p jsonb;q jsonb;z jsonb;s jsonb;i int;denied boolean;pack jsonb;
+begin
+ h:=public.christmas_quiz_action('create','{"mode":"team","seconds":20,"pack":"demo-v2"}');
+ p:=public.christmas_quiz_action('join',jsonb_build_object('code',h->>'code','name','Alpha'));
+ q:=public.christmas_quiz_action('join',jsonb_build_object('code',h->>'code','name','Beta'));
+ z:=public.christmas_quiz_action('join',jsonb_build_object('code',h->>'code','name','Gamma'));
+ s:=public.christmas_quiz_action('start',h);
+ if (s->>'total')::int<>20 then raise exception 'wrong pack';end if;
+ s:=public.christmas_quiz_action('state',p);
+ if not (s->>'can_joker')::boolean then raise exception 'joker not available';end if;
+ s:=public.christmas_quiz_action('joker',p||'{"number":1}');
+ if s->>'joker_round'<>'General knowledge' then raise exception 'joker not activated';end if;
+ denied:=false;begin perform public.christmas_quiz_action('joker',p||'{"number":1}');exception when others then denied:=true;end;if not denied then raise exception 'second joker';end if;
+ denied:=false;begin perform public.christmas_quiz_action('pause',p);exception when others then denied:=true;end;if not denied then raise exception 'player pause';end if;
+ s:=public.christmas_quiz_action('pause',h);if s->>'phase'<>'paused' or (s->>'paused_seconds')::int<1 then raise exception 'pause failed';end if;
+ denied:=false;begin perform public.christmas_quiz_action('answer',p||'{"number":1,"answer":"France"}');exception when others then denied:=true;end;if not denied then raise exception 'accepted paused answer';end if;
+ s:=public.christmas_quiz_action('resume',h);if s->>'phase'<>'question' then raise exception 'resume failed';end if;
+ perform public.christmas_quiz_action('answer',p||'{"number":1,"answer":"France"}');
+ perform public.christmas_quiz_action('answer',q||'{"number":1,"answer":"France"}');
+ perform public.christmas_quiz_action('answer',z||'{"number":1,"answer":"Italy"}');
+ s:=public.christmas_quiz_action('state',p);if (s->>'my_award')::int<>200 then raise exception 'joker scoring failed %',s;end if;
+ s:=public.christmas_quiz_action('state',q);if (s->>'my_award')::int<>100 then raise exception 'normal scoring failed';end if;
+ -- jump to unique sample using only test transaction
+ update quiz_private.rooms set idx=16,phase='question',deadline=clock_timestamp()+interval '20 seconds',answers='{}',awards='{}' where code=h->>'code';
+ s:=public.christmas_quiz_action('state',p);if (s->'question')?'answer_map' then raise exception 'leaked map';end if;
+ perform public.christmas_quiz_action('answer',p||'{"number":16,"answer":"January"}');
+ perform public.christmas_quiz_action('answer',q||'{"number":16,"answer":"JANUARY"}');
+ perform public.christmas_quiz_action('answer',z||'{"number":16,"answer":"February"}');
+ s:=public.christmas_quiz_action('state',p);if (s->>'my_award')::int<>0 then raise exception 'duplicate unique';end if;
+ s:=public.christmas_quiz_action('state',z);if (s->>'my_award')::int<>100 then raise exception 'unique valid';end if;
+ update quiz_private.rooms set idx=18,phase='question',deadline=clock_timestamp()+interval '20 seconds',answers='{}',awards='{}' where code=h->>'code';
+ perform public.christmas_quiz_action('answer',p||'{"number":18,"answer":"Tajikistan"}');
+ perform public.christmas_quiz_action('answer',q||'{"number":18,"answer":"Pakistan"}');
+ perform public.christmas_quiz_action('answer',z||'{"number":18,"answer":"France"}');
+ s:=public.christmas_quiz_action('state',p);if (s->>'my_award')::int<>100 then raise exception 'ranked high';end if;
+ s:=public.christmas_quiz_action('state',q);if (s->>'my_award')::int<>50 then raise exception 'ranked low';end if;
+ s:=public.christmas_quiz_action('state',z);if (s->>'my_award')::int<>0 then raise exception 'ranked invalid';end if;
+ -- Tie leaders explicitly to test qualification
+ update quiz_private.rooms set idx=20,phase='reveal',deadline=clock_timestamp()-interval '1 sec',players=jsonb_set(jsonb_set(jsonb_set(players,array[p->>'token','score'],'500'),array[q->>'token','score'],'500'),array[z->>'token','score'],'400') where code=h->>'code';
+ s:=public.christmas_quiz_action('state',h);if s->>'phase'<>'break' or (s->>'total')::int<>21 then raise exception 'tiebreak creation %',s;end if;
+ s:=public.christmas_quiz_action('continue',h);
+ s:=public.christmas_quiz_action('state',z);if (s->>'can_answer')::boolean then raise exception 'nonleader eligible';end if;
+ denied:=false;begin perform public.christmas_quiz_action('answer',z||'{"number":21,"answer":"604800"}');exception when others then denied:=true;end;if not denied then raise exception 'nonleader accepted';end if;
+ perform public.christmas_quiz_action('answer',p||'{"number":21,"answer":"604800"}');
+ perform public.christmas_quiz_action('answer',q||'{"number":21,"answer":"604799"}');
+ s:=public.christmas_quiz_action('state',p);if (s->>'my_score')::int<>501 or s->>'phase'<>'reveal' then raise exception 'tiebreak award failed';end if;
+ update quiz_private.rooms set deadline=clock_timestamp()-interval '1 sec' where code=h->>'code';s:=public.christmas_quiz_action('state',h);if s->>'phase'<>'finished' then raise exception 'tiebreak finish';end if;
+end $test$;
+select 'advanced gameplay: pause, resume, permissions, joker, uniqueness, ranked scoring, tiebreaker passed' as result;
+rollback;
