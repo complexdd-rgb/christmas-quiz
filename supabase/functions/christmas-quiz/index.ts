@@ -7,7 +7,7 @@ Deno.serve(async(req:Request)=>{
  try{
   const raw=await req.text(); if(raw.length>8192)return respond({error:"Request too large"},413);
   const body=JSON.parse(raw);const action=body?.action;const data=body?.data;
-  if(!["create","join","state","start","continue","answer"].includes(action)||!data||typeof data!=="object"||Array.isArray(data))return respond({error:"Invalid request"},400);
+  if(!["create","join","state","start","continue","answer","pause","resume","joker"].includes(action)||!data||typeof data!=="object"||Array.isArray(data))return respond({error:"Invalid request"},400);
   if(action!=="create"&&!/^\d{6}$/.test(String(data.code??"")))return respond({error:"Invalid room code"},400);
   if(!["create","join"].includes(action)&&! /^[a-f0-9]{64}$/.test(String(data.token??"")))return respond({error:"Room or session not found"},404);
   const url=Deno.env.get("SUPABASE_URL"), key=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");

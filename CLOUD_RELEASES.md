@@ -1,5 +1,16 @@
 # Cloud release notes
 
+## v0.3.3 — Advanced demo and game controls
+- New 20-question advanced demo, classic 15-question pack remains selectable.
+- Host-only pause/resume for question and reveal timers; answers locked during pause.
+- Same-device saved session recovery via localStorage; explicit forget option. Room expiry remains 24 hours. No cross-device recovery yet.
+- One double-points joker per player/team, activated before submitting on the first question of a round; applies to the whole round.
+- Conditional closest-number tiebreaker for tied leaders only; one extra point to nearest, joint winners if equally close or nobody answers.
+- Unique-answer round: valid answers selected by exactly one player earn 100. Duplicate normalized answers score zero. This is a simultaneous draft-inspired mode, not a turn-based draft.
+- Rare-answer round: fixed editorial point weights (not survey statistics). Two emoji film puzzles. Real photo/audio and actual surveys not added yet.
+- Database regression and advanced rollback tests passed. Website/browser and actual-device validation outstanding.
+- Backend migration recorded in supabase/advanced_gameplay_v03.sql. Gateway version 2. Demo answers only in repo; final pack must stay private.
+
 ## v0.3.1 — QR joining
 - Host lobby generates a QR locally, pointing at the current public website with only the room code in the URL. No session tokens in shared links or third-party QR service.
 - Scanned links prefill the room code and show the join-only screen. Manual joining remains available.
