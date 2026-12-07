@@ -1,5 +1,12 @@
 # Cloud release notes
 
+## v0.3.4 — True turn-based draft and picture clues
+- 24-question expanded demo selectable; 15- and 20-question packs remain available.
+- Draft rounds rotate starting order, give each participant a timed turn, reject claimed answers (including aliases), and reveal individual scores after all picks or timeouts. Previous picks visible, not correctness until reveal.
+- Two original SVG flag-identification clues. No external image service.
+- Unrevealed payload uses an explicit allowlist, so additional private metadata will not be transmitted to players.
+- Database draft tests and old-pack regression tests passed. Browser and actual-phone checks pending.
+
 ## v0.3.3 — Advanced demo and game controls
 - New 20-question advanced demo, classic 15-question pack remains selectable.
 - Host-only pause/resume for question and reveal timers; answers locked during pause.
