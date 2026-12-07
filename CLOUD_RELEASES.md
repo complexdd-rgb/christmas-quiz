@@ -1,5 +1,10 @@
 # Cloud release notes
 
+## v0.4 — Configurable games and private pack access
+- Demo round picker, optional joker and tiebreaker, configurable answer reveal time. Private packs open using a 128-bit random code; the database stores its SHA-256 digest and never sends the pack answers or code to game clients. Pack provisioning remains a separate admin-only operation, not a public Studio upload.
+- Host view, fullscreen button, question progress, round numbers, next-round preview, tie-aware leaderboard and podium. Earlier demo packs still available.
+- SQL integration tests passed for private pack access and game settings. Real-device presentation and private-pack creation workflow require rehearsal.
+
 ## v0.3.5 — Music and survey rounds
 - Full variety demo has 27 questions; earlier packs remain selectable.
 - Two original, browser-synthesised excerpts of public-domain melodies (Jingle Bells, 1857; Silent Night, 1818). No commercial recordings, autoplay or external media service. Playback is initiated by a user and stops when the question changes or game pauses.
