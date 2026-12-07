@@ -1,5 +1,10 @@
 # Cloud release notes
 
+## v0.9 — Alignment and usability polish
+- Consistent spacing, centered question headings, equal-height answer cards with centered labels, symmetric TV metadata and a truly circular centered timer. Dedicated picture/answer layouts, three-column TV lobby, two-column round recap, tie-aware center podium and compact awards disclosure.
+- Mobile preview toggle and sample scenarios for ten participants, long names, picture and numerical questions. Screen reader phase announcements replace the entire-stage live region. Focus and reconnect handling refined; private content and scoring untouched.
+- Responsive layout includes small phones, 720p TV and wide screens. Physical television/audio rehearsal remains required.
+
 ## v0.8.1 — Family pack formats and commemorative results
 - Private 36-question family pack revised in place (same code; prior version archived privately). Adds authentic missing headline, chronology challenge, zoomed illustration and an original synthesis of a public-domain melody. No answer bank or final clues in GitHub.
 - Explicit visual question-format labels, automatic host audio attempt when sound effects are enabled (manual replay always available), and downloadable SVG commemorative card for each player or champion.

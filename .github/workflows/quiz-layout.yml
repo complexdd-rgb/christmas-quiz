@@ -1,0 +1,25 @@
+name: Quiz layout checks
+on:
+  push:
+    paths:
+      - 'docs/**'
+      - 'tests/layout.cjs'
+      - '.github/workflows/quiz-layout.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser-layout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install browser automation
+        run: npm install --no-save --ignore-scripts playwright@1.56.1
+      - name: Run offline preview layout checks
+        run: |
+          python3 -m http.server 8090 --directory docs > /tmp/quiz-http.log 2>&1 &
+          node tests/layout.cjs
