@@ -1,5 +1,10 @@
 # Cloud release notes
 
+## v0.9.2 — Release reliability audit
+- Protect against late network action responses after leaving a room. Recover server state after an interrupted action rather than blindly retrying a submission. Stop polling after final results. Storage failures do not block recovery.
+- Prevent late host score corrections after tiebreak qualification. Added database and browser recovery regressions.
+- See RELEASE_AUDIT.md for verified checks and outstanding release gates. Private content and equal scoring remain unchanged.
+
 ## v0.9.1 — Final 720p fit
 - Browser measurements of v0.9 found minor vertical overshoot in the 720p lobby and round break; compact spacing corrected. Full leaderboard and honours are expandable on the television finale so the champion and podium remain the focus. Phone results remain expanded.
 - Chromium layout checks now require every sampled TV stage, including the finale, to fit the viewport. No private questions or game engine changes.

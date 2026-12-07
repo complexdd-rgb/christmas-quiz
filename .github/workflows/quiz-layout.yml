@@ -3,7 +3,7 @@ on:
   push:
     paths:
       - 'docs/**'
-      - 'tests/layout.cjs'
+      - 'tests/**'
       - '.github/workflows/quiz-layout.yml'
   workflow_dispatch:
 permissions:
@@ -23,3 +23,4 @@ jobs:
         run: |
           python3 -m http.server 8090 --directory docs > /tmp/quiz-http.log 2>&1 &
           node tests/layout.cjs
+          node tests/recovery.cjs
