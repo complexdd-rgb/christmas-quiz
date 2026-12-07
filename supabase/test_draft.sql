@@ -1,0 +1,33 @@
+begin;
+do $test$
+declare h jsonb;p jsonb;q jsonb;z jsonb;s jsonb;players jsonb;turn1 jsonb;turn2 jsonb;turn3 jsonb;denied boolean;
+begin
+ h:=public.christmas_quiz_action('create','{"mode":"individual","seconds":20,"pack":"demo-v3"}');
+ p:=public.christmas_quiz_action('join',jsonb_build_object('code',h->>'code','name','Alpha'));
+ q:=public.christmas_quiz_action('join',jsonb_build_object('code',h->>'code','name','Beta'));
+ z:=public.christmas_quiz_action('join',jsonb_build_object('code',h->>'code','name','Gamma'));
+ players:=jsonb_build_object('Alpha',p,'Beta',q,'Gamma',z);
+ s:=public.christmas_quiz_action('start',h);if (s->>'total')::int<>24 then raise exception 'pack length';end if;
+ update quiz_private.rooms set idx=21,phase='question',deadline=clock_timestamp()+interval '20 seconds',answers='{}',awards='{}' where code=h->>'code';
+ s:=public.christmas_quiz_action('state',h);if s->'question'->>'media'<>'p01' or (s->'question')?'answer' then raise exception 'bad picture state';end if;
+ update quiz_private.rooms set idx=23,phase='question',deadline=clock_timestamp()+interval '20 seconds',answers='{}',awards='{}' where code=h->>'code';
+ s:=public.christmas_quiz_action('state',h);turn1:=players->(s->>'draft_turn');
+ if turn1 is null or (s->'question')?'answer_map' or (s->'question')?'answer_aliases' then raise exception 'bad draft turn';end if;
+ denied:=false;begin perform public.christmas_quiz_action('answer',(case when turn1=p then q else p end)||'{"number":23,"answer":"ace"}');exception when others then denied:=true;end;if not denied then raise exception 'out-of-turn answer accepted';end if;
+ s:=public.christmas_quiz_action('answer',turn1||'{"number":23,"answer":"2"}');
+ if s->'draft_claims'->0->>'answer'<>'2' or s->'draft_claims'->0->>'award' is not null then raise exception 'draft reveal early';end if;
+ turn2:=players->(s->>'draft_turn');if turn2=turn1 then raise exception 'turn did not advance';end if;
+ denied:=false;begin perform public.christmas_quiz_action('answer',turn2||'{"number":23,"answer":"two"}');exception when others then denied:=true;end;if not denied then raise exception 'alias duplicate accepted';end if;
+ s:=public.christmas_quiz_action('answer',turn2||'{"number":23,"answer":"king"}');
+ turn3:=players->(s->>'draft_turn');if turn3 is null or turn3=turn1 or turn3=turn2 then raise exception 'third turn fail';end if;
+ s:=public.christmas_quiz_action('pause',h);if s->>'phase'<>'paused' then raise exception 'draft pause';end if;
+ s:=public.christmas_quiz_action('resume',h);if players->(s->>'draft_turn')<>turn3 then raise exception 'draft resume changed turn';end if;
+ update quiz_private.rooms set deadline=clock_timestamp()-interval '1 sec' where code=h->>'code';
+ s:=public.christmas_quiz_action('state',turn3);if s->>'phase'<>'reveal' or (s->>'my_award')::int<>0 then raise exception 'draft timeout did not score';end if;
+ s:=public.christmas_quiz_action('state',turn1);if (s->>'my_award')::int<>100 then raise exception 'draft award';end if;
+ s:=public.christmas_quiz_action('state',turn2);if (s->>'my_award')::int<>100 then raise exception 'draft award 2';end if;
+ update quiz_private.rooms set deadline=clock_timestamp()-interval '1 sec' where code=h->>'code';
+ s:=public.christmas_quiz_action('state',h);if s->>'phase'<>'question' or (s->>'number')::int<>24 or jsonb_array_length(s->'draft_claims')<>0 or players->(s->>'draft_turn')=turn1 then raise exception 'draft rotation/reset';end if;
+end $test$;
+select 'draft turns, alias duplicate prevention, pause, timeout, score, picture metadata and rotation passed' as result;
+rollback;
