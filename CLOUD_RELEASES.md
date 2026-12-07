@@ -1,5 +1,13 @@
 # Cloud release notes
 
+## v0.3.5 — Music and survey rounds
+- Full variety demo has 27 questions; earlier packs remain selectable.
+- Two original, browser-synthesised excerpts of public-domain melodies (Jingle Bells, 1857; Silent Night, 1818). No commercial recordings, autoplay or external media service. Playback is initiated by a user and stops when the question changes or game pauses.
+- Survey scoring converts an accepted answer's respondent count to a percentage of the sample, rounded to points. Example board is explicitly fictional. Actual Family Fortunes packs require genuine survey provenance.
+- Quiz Studio supports survey counts, aliases and sample-size validation; supports two demo audio clues and two demo flags. Final publication and arbitrary media upload not implemented.
+- Music melody references: https://playinstrumentsonline.com/songs/jingle-bells and https://playinstrumentsonline.com/songs/silent-night (public-domain tunes, newly synthesised here).
+- Music metadata and survey scoring/secrecy tests passed; actual audio playback, browser/device rehearsal pending.
+
 ## v0.3.4 — True turn-based draft and picture clues
 - 24-question expanded demo selectable; 15- and 20-question packs remain available.
 - Draft rounds rotate starting order, give each participant a timed turn, reject claimed answers (including aliases), and reveal individual scores after all picks or timeouts. Previous picks visible, not correctness until reveal.

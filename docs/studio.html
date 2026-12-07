@@ -6,15 +6,15 @@
 <div class="notice"><strong>Important:</strong> this page does not publish or send questions anywhere. It does not save them automatically. Download your JSON before leaving. If you want to play the final Christmas quiz without knowing the answers, ask a non-playing contributor to prepare the final pack instead.</div>
 <div class="grid"><section class="panel"><h2>Add a question</h2><form id="builder">
 <label for="round">Round name</label><input id="round" required maxlength="80" placeholder="General knowledge">
-<label for="type">Game mode</label><select id="type"><option value="choice">Multiple choice / higher or lower</option><option value="text">Typed answer</option><option value="number">Closest wins</option><option value="unique">Unique answers</option><option value="ranked">Rare answers (fixed points)</option><option value="draft">Turn-based draft</option></select>
+<label for="type">Game mode</label><select id="type"><option value="choice">Multiple choice / higher or lower</option><option value="text">Typed answer</option><option value="number">Closest wins</option><option value="unique">Unique answers</option><option value="ranked">Rare answers (fixed points)</option><option value="draft">Turn-based draft</option><option value="survey">Family Fortunes / survey</option></select>
 <label for="prompt">Question</label><textarea id="prompt" required maxlength="1000" placeholder="Type your question here"></textarea>
 <div id="option-fields"><label for="options">Options (one per line)</label><textarea id="options" placeholder="Answer A&#10;Answer B&#10;Answer C&#10;Answer D"></textarea></div>
 <label for="answer">Answer / reveal text</label><input id="answer" required maxlength="1000" placeholder="Exact answer, number or reveal explanation">
 <div id="alias-fields" hidden><label for="aliases">Accepted alternatives (one per line)</label><textarea id="aliases" placeholder="Alternative spellings"></textarea></div>
-<div id="map-fields" hidden><label for="map">Accepted answers and points (answer | points, one per line)</label><textarea id="map" placeholder="January | 100&#10;February | 100"></textarea><label for="map-aliases">Aliases (alias | accepted answer, one per line)</label><textarea id="map-aliases" placeholder="2 | two"></textarea><p class="small">Unique/draft answers must score 100. Rare-answer weights are editorial, not survey results. Use enough answers for every participant.</p></div>
-<label for="media">Picture clue</label><select id="media"><option value="">None</option><option value="p01">Demo flag A</option><option value="p02">Demo flag B</option></select>
+<div id="map-fields" hidden><label id="map-label" for="map">Accepted answers and points (answer | points, one per line)</label><textarea id="map" placeholder="January | 100&#10;February | 100"></textarea><label for="map-aliases">Aliases (alias | accepted answer, one per line)</label><textarea id="map-aliases" placeholder="2 | two"></textarea><div id="survey-fields" hidden><label for="survey-n">Total survey respondents</label><input id="survey-n" type="number" min="1" max="10000" step="1"><label><input id="survey-demo" type="checkbox" style="width:auto;min-height:0"> Fictional practice board (not actual survey data)</label></div><p class="small">Unique/draft answers must score 100. Rare-answer weights are editorial, not survey results. Use enough answers for every participant.</p></div>
+<label for="media">Picture clue</label><select id="media"><option value="">None</option><option value="p01">Demo flag A</option><option value="p02">Demo flag B</option><option value="a01">Demo melody A</option><option value="a02">Demo melody B</option></select>
 <label for="fact">Reveal explanation</label><textarea id="fact" maxlength="1000"></textarea>
-<label for="source">Fact-check source (optional private metadata)</label><input id="source" type="url" placeholder="https://...">
+<label for="source">Fact-check source or survey provenance (private metadata)</label><input id="source" maxlength="1000" placeholder="URL or description of survey source">
 <div class="actions"><button>Add question</button><button type="button" class="secondary" id="reset-form">Clear form</button></div></form></section>
 <section class="panel"><h2>Question pack</h2><p class="small">Import an array of questions or edit the JSON directly to change, remove or reorder them.</p><label for="file">Import JSON</label><input id="file" type="file" accept=".json,application/json"><label for="json">Pack JSON</label><textarea id="json" spellcheck="false">[]</textarea><div class="actions"><button id="validate">Validate pack</button><button id="export">Download JSON</button><button id="clear" class="secondary">Clear pack</button></div><p id="status" role="status"></p></section></div>
 <section class="panel"><h2>Pack review</h2><div id="review" aria-live="polite">Add or import questions to begin.</div></section>
@@ -22,7 +22,7 @@
 <script>
 'use strict';
 const by=id=>document.getElementById(id), clean=s=>String(s??'').trim(), norm=s=>clean(s).toLowerCase().replace(/[^\p{L}\p{N}]/gu,''), lines=s=>String(s??'').split(/\r?\n/).map(clean).filter(Boolean);
-const types=['choice','text','number','unique','ranked','draft'], mapped=['unique','ranked','draft'];
+const types=['choice','text','number','unique','ranked','draft','survey'], mapped=['unique','ranked','draft','survey'];
 const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k), object=o=>o!==null&&typeof o==='object'&&!Array.isArray(o);
 function parse(){const p=JSON.parse(by('json').value);if(!Array.isArray(p))throw Error('The pack must be a JSON array.');return p}
 function validatePack(pack){
@@ -45,17 +45,18 @@ function validatePack(pack){
    else {if(new Set(q.options.map(norm)).size!==q.options.length)error(i,'Options must be distinct after normalisation.');if(!q.options.includes(q.answer))error(i,'Correct answer must exactly match one option.')}
   }
   if(q.type==='text'){if(!norm(q.answer)||clean(q.answer).length>160)error(i,'Typed answer must be recognisable and no longer than 160 characters.');if(q.aliases!==undefined&&(!Array.isArray(q.aliases)||q.aliases.some(a=>typeof a!=='string'||!norm(a)||a.length>160)))error(i,'Aliases must be an array of non-empty strings up to 160 characters.')}
-  if(mapped.includes(q.type)){
+  if(mapped.includes(q.type)&&q.type!=='survey'){
    if(!object(q.answer_map)||!Object.keys(q.answer_map).length)error(i,'Provide an answer_map with accepted answers and points.');
    else {const keys=Object.keys(q.answer_map);if(keys.length>200)error(i,'Limit accepted answers to 200.');keys.forEach(k=>{const v=q.answer_map[k];if(!norm(k)||norm(k)!==k||k.length>160)error(i,'Answer-map keys must be normalised (lowercase letters/digits, no spaces): '+k);if(!Number.isInteger(v)||v<1||v>100||(q.type!=='ranked'&&v!==100))error(i,'Invalid points for '+k);});if(q.type!=='ranked'&&keys.length<12)warn(i,'Fewer than 12 accepted answers; check enough are available for all players.');}
    if(q.answer_aliases!==undefined){if(!object(q.answer_aliases))error(i,'answer_aliases must be an object.');else Object.entries(q.answer_aliases).forEach(([a,k])=>{if(!norm(a)||norm(a)!==a||typeof k!=='string'||!object(q.answer_map)||!own(q.answer_map,k)||(own(q.answer_map,a)&&a!==k))error(i,'Alias must map to an existing canonical answer and not override another answer: '+a)})}
   }
-  if(q.media!==undefined&&!['p01','p02'].includes(q.media))error(i,'Only the two built-in demo pictures are supported in this preview.');
+  if(q.type==='survey'){if(!Number.isInteger(q.survey_n)||q.survey_n<1||q.survey_n>10000)error(i,'Survey sample size must be a whole number from 1 to 10,000.');if(q.survey_demo!==undefined&&typeof q.survey_demo!=='boolean')error(i,'survey_demo must be true or false.');if(!q.survey_demo&&!clean(q.source))error(i,'Real survey boards require a source or survey provenance.');if(!object(q.survey_counts)||!Object.keys(q.survey_counts).length)error(i,'Provide survey_counts with at least one answer.');else{let sum=0;for(const [k,v] of Object.entries(q.survey_counts)){if(!norm(k)||norm(k)!==k||k.length>160)error(i,'Invalid normalised survey answer: '+k);if(!Number.isInteger(v)||v<1||v>q.survey_n)error(i,'Invalid respondent count: '+k);else sum+=v;}if(sum>q.survey_n)error(i,'Response counts exceed survey sample size (one answer per respondent).');}if(q.answer_aliases!==undefined){if(!object(q.answer_aliases))error(i,'answer_aliases must be an object.');else for(const [a,k] of Object.entries(q.answer_aliases)){if(!norm(a)||norm(a)!==a||typeof k!=='string'||!object(q.survey_counts)||!own(q.survey_counts,k)||(own(q.survey_counts,a)&&a!==k))error(i,'Invalid survey alias: '+a);}}}
+  if(q.media!==undefined&&!['p01','p02','a01','a02'].includes(q.media))error(i,'Only the built-in demo pictures and melodies are supported in this preview.');
   if(q.fact!==undefined&&(typeof q.fact!=='string'||q.fact.length>1000))error(i,'Reveal explanation must be a string up to 1000 characters.');
-  if(q.source!==undefined&&(typeof q.source!=='string'||!/^https?:\/\//i.test(q.source)))error(i,'Source must be an HTTP(S) URL.');
+  if(q.source!==undefined&&(typeof q.source!=='string'||q.source.length>1000))error(i,'Source must be a short string up to 1000 characters.');
   if(!q.source)warn(i,'No fact-check source recorded. Verify before final use.');
   if(q.tiebreaker!==undefined)error(i,'Do not mark a regular question as an automatic tiebreaker.');
-  const allowed=['round','type','prompt','answer','options','aliases','answer_map','answer_aliases','media','fact','source'];Object.keys(q).filter(k=>!allowed.includes(k)).forEach(k=>error(i,'Unknown field: '+k));
+  const allowed=['round','type','prompt','answer','options','aliases','answer_map','answer_aliases','media','fact','source','survey_counts','survey_n','survey_demo'];Object.keys(q).filter(k=>!allowed.includes(k)).forEach(k=>error(i,'Unknown field: '+k));
  });
  return {errors,warnings,rounds}
 }
@@ -68,15 +69,15 @@ function review(){
  setStatus(v.errors.length?'Fix validation errors before export.':'Pack passes structural validation. Facts still require checking.',v.errors.length?'err':'ok');return {pack,...v};
  }catch(e){by('review').textContent='Cannot read pack: '+e.message;setStatus('Invalid JSON.','err');return null}
 }
-function refreshFields(){const t=by('type').value;by('option-fields').hidden=t!=='choice';by('alias-fields').hidden=t!=='text';by('map-fields').hidden=!mapped.includes(t)}
+function refreshFields(){const t=by('type').value;by('option-fields').hidden=t!=='choice';by('alias-fields').hidden=t!=='text';by('map-fields').hidden=!mapped.includes(t);by('survey-fields').hidden=t!=='survey';by('map-label').textContent=t==='survey'?'Survey responses (answer | respondent count, one per line)':'Accepted answers and points (answer | points, one per line)'}
 function pairs(s,points){const out=Object.create(null);for(const line of lines(s)){const parts=line.split('|');if(parts.length!==2)throw Error('Each mapping needs one | separator: '+line);const a=norm(parts[0]),b=points?Number(clean(parts[1])):norm(parts[1]);if(!a||!clean(parts[1])||own(out,a))throw Error('Empty or duplicate mapping: '+line);out[a]=b}return out}
 by('type').addEventListener('change',refreshFields);refreshFields();
 by('builder').addEventListener('submit',e=>{
  e.preventDefault();try{const pack=parse(),t=by('type').value;const q={round:clean(by('round').value),type:t,prompt:clean(by('prompt').value),answer:t==='number'?Number(clean(by('answer').value)):clean(by('answer').value)};
  if(t==='choice')q.options=lines(by('options').value);if(t==='text'&&lines(by('aliases').value).length)q.aliases=lines(by('aliases').value);
- if(mapped.includes(t)){q.answer_map=pairs(by('map').value,true);const a=pairs(by('map-aliases').value,false);if(Object.keys(a).length)q.answer_aliases=a}
+ if(mapped.includes(t)){if(t==='survey'){q.survey_counts=pairs(by('map').value,true);q.survey_n=Number(by('survey-n').value);q.survey_demo=by('survey-demo').checked}else q.answer_map=pairs(by('map').value,true);const a=pairs(by('map-aliases').value,false);if(Object.keys(a).length)q.answer_aliases=a}
  for(const k of ['media','fact','source'])if(clean(by(k).value))q[k]=clean(by(k).value);
- const v=validatePack([q]);if(v.errors.length)throw Error(v.errors.join(' '));pack.push(q);by('json').value=JSON.stringify(pack,null,2);review();for(const k of ['prompt','answer','options','aliases','map','map-aliases','fact','source','media'])by(k).value='';by('prompt').focus();
+ const v=validatePack([q]);if(v.errors.length)throw Error(v.errors.join(' '));pack.push(q);by('json').value=JSON.stringify(pack,null,2);review();for(const k of ['prompt','answer','options','aliases','map','map-aliases','fact','source','media'])by(k).value='';by('survey-n').value='';by('survey-demo').checked=false;by('prompt').focus();
  }catch(e){setStatus(e.message,'err')}
 });
 by('reset-form').onclick=()=>{by('builder').reset();refreshFields()};
