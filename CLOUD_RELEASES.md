@@ -1,5 +1,9 @@
 # Cloud release notes
 
+## v0.9.1 — Final 720p fit
+- Browser measurements of v0.9 found minor vertical overshoot in the 720p lobby and round break; compact spacing corrected. Full leaderboard and honours are expandable on the television finale so the champion and podium remain the focus. Phone results remain expanded.
+- Chromium layout checks now require every sampled TV stage, including the finale, to fit the viewport. No private questions or game engine changes.
+
 ## v0.9 — Alignment and usability polish
 - Consistent spacing, centered question headings, equal-height answer cards with centered labels, symmetric TV metadata and a truly circular centered timer. Dedicated picture/answer layouts, three-column TV lobby, two-column round recap, tie-aware center podium and compact awards disclosure.
 - Mobile preview toggle and sample scenarios for ten participants, long names, picture and numerical questions. Screen reader phase announcements replace the entire-stage live region. Focus and reconnect handling refined; private content and scoring untouched.

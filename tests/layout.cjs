@@ -17,7 +17,7 @@ const assert = require('node:assert/strict');
     assert(m.timerError<2,label+' timer digits off centre '+m.timerError);
     assert(Math.abs(m.ratio-1)<.02,label+' timer not circular');
     assert(m.options.every(x=>x<2),label+' answer labels off centre '+m.options);
-    if(host&&width>=1280&&!m.phase.includes('phase-finished'))assert(m.panelBottom<=height+8,label+' TV stage exceeds viewport: '+m.panelBottom+' > '+height);
+    if(host&&width>=1280)assert(m.panelBottom<=height+1,label+' TV stage exceeds viewport: '+m.panelBottom+' > '+height);
     console.log(label,JSON.stringify(m));
    };
    const host=true;for(let i=0;i<8;i++){await verify(width+'x'+height+' TV '+i,host);if(i<7)await page.locator('#preview-next').click()}
