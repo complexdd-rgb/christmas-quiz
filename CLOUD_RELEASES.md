@@ -1,5 +1,12 @@
 # Cloud release notes
 
+## v0.8 — Broadcast automation, competition and recovery
+- Optional server-timed five-second opening and twelve-second round breaks, manual continue and pause controls. Mystery final hides standings and running totals server-side; no scoring-rule changes.
+- Post-reveal aggregate answer distributions, leaderboard movement, scoring streaks, final statistics, category champions, comeback/streak awards and locally downloadable text results. Host can remove a lobby player and correct the current question award while paused at its reveal or break; changes are audited.
+- Animated round cards, circular countdown, staggered podium and confetti, optional local English speech synthesis and audio test via the sound/voice toggles. No remote voice service required. Reduced motion respected.
+- Visible connection status, eight-second request timeout, immediate retry on network return/visible tab, best-effort screen wake lock; same-device session recovery retained. Standalone downloadable 15-question emergency demo supports manual scoring offline. No final answers in public files.
+- SQL tests pass. Real-browser timing, sound, screen wake and physical-device rehearsal still required.
+
 ## v0.5 — Show edition
 - Premium evergreen, champagne-gold and burgundy visual system; TV-first typography, lettered answer cards, live lobby, visual answer-lock count, interpolated countdown and urgent styling, highlighted answers, next-round and final podium screens.
 - Optional original host-only sound cues (off until clicked); no countdown sounds on music questions. Reduced-motion support and mobile responsive styling.
