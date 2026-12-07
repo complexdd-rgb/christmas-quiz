@@ -1,5 +1,11 @@
 # Cloud release notes
 
+## v0.5 — Show edition
+- Premium evergreen, champagne-gold and burgundy visual system; TV-first typography, lettered answer cards, live lobby, visual answer-lock count, interpolated countdown and urgent styling, highlighted answers, next-round and final podium screens.
+- Optional original host-only sound cues (off until clicked); no countdown sounds on music questions. Reduced-motion support and mobile responsive styling.
+- Offline sample preview (`?preview=1`) cycles lobby, question, reveal, round break and final without real answers or backend calls. Private pack setup defaults to 30s/12s and joker off.
+- Supabase rules and private packs unchanged. Physical-device visual/audio rehearsal remains required.
+
 ## v0.4.1 — Private publishing and media
 - Admin-only database publisher validates question structure, rejects malformed maps and survey counts, generates a random access code stored as a hash, and supports a pack-specific secret tiebreaker.
 - Private packs may include small validated SVG illustrations and public-domain melody note sequences. Only the current clue is sent to a game client. No final media or answer pack needs to be committed to GitHub.
