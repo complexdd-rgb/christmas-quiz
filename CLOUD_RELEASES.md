@@ -1,5 +1,10 @@
 # Cloud release notes
 
+## v0.8.1 — Family pack formats and commemorative results
+- Private 36-question family pack revised in place (same code; prior version archived privately). Adds authentic missing headline, chronology challenge, zoomed illustration and an original synthesis of a public-domain melody. No answer bank or final clues in GitHub.
+- Explicit visual question-format labels, automatic host audio attempt when sound effects are enabled (manual replay always available), and downloadable SVG commemorative card for each player or champion.
+- Final factual review and TV/phone/speaker rehearsal still outstanding.
+
 ## v0.8 — Broadcast automation, competition and recovery
 - Optional server-timed five-second opening and twelve-second round breaks, manual continue and pause controls. Mystery final hides standings and running totals server-side; no scoring-rule changes.
 - Post-reveal aggregate answer distributions, leaderboard movement, scoring streaks, final statistics, category champions, comeback/streak awards and locally downloadable text results. Host can remove a lobby player and correct the current question award while paused at its reveal or break; changes are audited.
