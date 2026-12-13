@@ -1,0 +1,37 @@
+name: Live quiz smoke test
+on:
+  push:
+    paths:
+      - 'supabase/functions/christmas-quiz/**'
+      - '.github/workflows/quiz-live-smoke.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  live-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verify actual public endpoint without private packs
+        run: |
+          python3 - <<'PY'
+          import urllib.request, urllib.error, json
+          url='https://phalzhdkorisrjxsvizh.supabase.co/functions/v1/christmas-quiz'
+          def call(action,data):
+              req=urllib.request.Request(url,data=json.dumps({'action':action,'data':data}).encode(),headers={'Content-Type':'application/json'})
+              try:
+                  with urllib.request.urlopen(req,timeout=20) as r:
+                      return r.status,json.load(r)
+              except urllib.error.HTTPError as e:
+                  try: return e.code,json.load(e)
+                  except Exception: return e.code,{}
+          status, result=call('create',{'pack':'private','pack_code':'00000000000000000000000000000000'})
+          assert status==400 and result.get('error')=='Quiz pack not found',f'Invalid-pack path failed: HTTP {status}, {result.get("error","non-JSON")}'
+          status, host=call('create',{'pack':'demo-v1','seconds':30})
+          assert status==200 and 'token' in host and 'code' in host,f'Create failed: HTTP {status}, {host.get("error","missing session")}'
+          status, player=call('join',{'code':host['code'],'name':'Smoke test'})
+          assert status==200 and 'token' in player,f'Join failed: HTTP {status}'
+          status, state=call('state',host)
+          assert status==200 and state.get('phase')=='lobby' and len(state.get('players',[]))==1,f'State failed: HTTP {status}'
+          print('PASS: public HTTPS invalid-pack response, demo room creation, join and lobby state.')
+          PY

@@ -1,5 +1,10 @@
 # Cloud release notes
 
+## 13 December 2026 — Gateway recovery hotfix
+- Observed HTTP 526 from Supabase REST gateway in live logs; old handler misreported non-JSON upstream failure as invalid request.
+- Edge function v4 uses a parameterized direct Postgres fallback only on 526, with TLS verification, bounded connection pool, transaction-local service_role and statement timeout. Other upstream failures are not blindly retried. No private data or credentials added to the repository.
+- Restricted-role database room creation passed. New public HTTPS smoke workflow verifies demo create/join/state without disclosing session tokens. End-to-end status must be confirmed separately.
+
 ## v0.9.2 — Release reliability audit
 - Protect against late network action responses after leaving a room. Recover server state after an interrupted action rather than blindly retrying a submission. Stop polling after final results. Storage failures do not block recovery.
 - Prevent late host score corrections after tiebreak qualification. Added database and browser recovery regressions.
