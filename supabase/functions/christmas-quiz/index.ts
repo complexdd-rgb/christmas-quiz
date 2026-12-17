@@ -7,7 +7,9 @@ async function directAction(action:string,data:Record<string,unknown>){
  return await db.begin(async tx=>{
   await tx`set local role service_role`;
   await tx`set local statement_timeout = '5s'`;
-  const rows=await tx`select public.christmas_quiz_action(${action}::text,${JSON.stringify(data)}::jsonb) as result`;
+  // Bind the serialized request as text first, then parse exactly once in Postgres.
+  // Binding it directly as jsonb can double-encode an already serialized JSON string.
+  const rows=await tx`select public.christmas_quiz_action(${action}::text,${JSON.stringify(data)}::text::jsonb) as result`;
   return rows[0].result;
  });
 }
